@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-adploria",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n nodes for AdPloria: generate on-brand ad images and videos, build template videos and schedule social posts.",
   "keywords": [
     "n8n-community-node-package",
@@ -12,8 +12,13 @@
   ],
   "license": "MIT",
   "homepage": "https://adploria.com/docs",
-  "bugs": { "email": "hello@adploria.com" },
-  "repository": { "type": "git", "url": "git+https://github.com/Idigbe/n8n-nodes-adploria.git" },
+  "bugs": {
+    "email": "hello@adploria.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Idigbe/n8n-nodes-adploria.git"
+  },
   "author": {
     "name": "AdPloria",
     "email": "hello@adploria.com"
@@ -21,6 +26,7 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc && node scripts/copy-assets.mjs",
+    "lint": "n8n-node lint",
     "test": "npm run build && node --test test/*.test.js",
     "prepublishOnly": "npm run build"
   },
@@ -38,6 +44,7 @@
     ]
   },
   "devDependencies": {
+    "@n8n/node-cli": "^1.4.4",
     "@types/node": "^22.0.0",
     "n8n-workflow": "^1.82.0",
     "typescript": "^5.9.3"

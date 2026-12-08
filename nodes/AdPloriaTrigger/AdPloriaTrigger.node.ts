@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { IDataObject, IHookFunctions, INodeType, INodeTypeDescription, IWebhookFunctions, IWebhookResponseData } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 import { apiRequest } from '../AdPloria/GenericFunctions';
 
 /** Starts a workflow when AdPloria finishes (or fails) a generation. Registers its own signed webhook. */
@@ -7,14 +8,14 @@ export class AdPloriaTrigger implements INodeType {
     description: INodeTypeDescription = {
         displayName: 'AdPloria Trigger',
         name: 'adPloriaTrigger',
-        icon: 'file:adploria.svg',
+        icon: { light: 'file:adploria.svg', dark: 'file:adploria.dark.svg' },
         group: ['trigger'],
         version: 1,
         subtitle: '={{$parameter["events"].join(", ")}}',
         description: 'Starts the workflow when an AdPloria image or video finishes or fails',
         defaults: { name: 'AdPloria Trigger' },
         inputs: [],
-        outputs: ['main'],
+        outputs: [NodeConnectionTypes.Main],
         credentials: [{ name: 'adPloriaApi', required: true }],
         webhooks: [{ name: 'default', httpMethod: 'POST', responseMode: 'onReceived', path: 'webhook' }],
         properties: [
@@ -54,7 +55,8 @@ export class AdPloriaTrigger implements INodeType {
                 if (data.webhookId) {
                     try {
                         await apiRequest(this, 'DELETE', `/api/v1/webhooks/${String(data.webhookId)}`);
-                    } catch {
+                    } catch (error) {
+                        this.logger.warn(`AdPloria: could not delete webhook: ${(error as Error).message}`);
                         return false;
                     }
                     delete data.webhookId;

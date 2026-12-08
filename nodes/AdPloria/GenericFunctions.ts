@@ -1,5 +1,5 @@
 import type { IDataObject, IExecuteFunctions, IHookFunctions, IHttpRequestMethods, IHttpRequestOptions, ILoadOptionsFunctions, IWebhookFunctions } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, sleep } from 'n8n-workflow';
 
 type Ctx = IExecuteFunctions | IHookFunctions | ILoadOptionsFunctions | IWebhookFunctions;
 
@@ -10,7 +10,7 @@ export async function apiRequest(
     body?: IDataObject,
     qs?: IDataObject,
     idempotencyKey?: string
-): Promise<any> {
+): Promise<IDataObject | IDataObject[]> {
     const creds = await ctx.getCredentials('adPloriaApi');
     const options: IHttpRequestOptions = {
         method,
@@ -44,7 +44,6 @@ export const splitList = (value: unknown): string[] =>
         .map((s) => s.trim())
         .filter(Boolean);
 
-export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Polls a media task until it is done or failed. Throws on timeout. */
 export async function waitForMedia(ctx: IExecuteFunctions, taskId: string, timeoutMinutes: number, pollMs = 5000): Promise<IDataObject> {

@@ -1,5 +1,5 @@
-import type { IDataObject, IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription, JsonObject } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { apiRequest, clean, splitList, waitForMedia } from './GenericFunctions';
 
 const show = (resource: string, operations?: string[]) => ({ resource: [resource], ...(operations ? { operation: operations } : {}) });
@@ -8,14 +8,14 @@ export class AdPloria implements INodeType {
     description: INodeTypeDescription = {
         displayName: 'AdPloria',
         name: 'adPloria',
-        icon: 'file:adploria.svg',
+        icon: { light: 'file:adploria.svg', dark: 'file:adploria.dark.svg' },
         group: ['transform'],
         version: 1,
         subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
         description: 'Generate on-brand ad images and videos, build template videos and schedule social posts',
         defaults: { name: 'AdPloria' },
-        inputs: ['main'],
-        outputs: ['main'],
+        inputs: [NodeConnectionTypes.Main],
+        outputs: [NodeConnectionTypes.Main],
         credentials: [{ name: 'adPloriaApi', required: true }],
         properties: [
             {
@@ -77,10 +77,10 @@ export class AdPloria implements INodeType {
                 default: '',
                 required: true,
                 displayOptions: { show: show('media', ['generateVideo']) },
-                description: 'https link to the image the video starts from',
+                description: 'Https link to the image the video starts from',
             },
             { displayName: 'Task ID', name: 'taskId', type: 'string', default: '', required: true, displayOptions: { show: show('media', ['status']) } },
-            { displayName: 'Wait for Completion', name: 'wait', type: 'boolean', default: true, displayOptions: { show: show('media', ['generateImage', 'generateVideo']) }, description: 'Whether to wait until the result is ready. Turn off to get the task id straight away and use the AdPloria Trigger for the result.' },
+            { displayName: 'Wait for Completion', name: 'wait', type: 'boolean', default: true, displayOptions: { show: show('media', ['generateImage', 'generateVideo']) }, description: 'Whether to wait until the result is ready. Turn off to get the task ID straight away and use the AdPloria Trigger for the result.' },
             { displayName: 'Timeout (Minutes)', name: 'timeout', type: 'number', default: 10, displayOptions: { show: { resource: ['media'], operation: ['generateImage', 'generateVideo'], wait: [true] } } },
             {
                 displayName: 'Options',
@@ -93,9 +93,9 @@ export class AdPloria implements INodeType {
                     { displayName: 'Aspect Ratio', name: 'aspectRatio', type: 'string', default: '', placeholder: '9:16' },
                     { displayName: 'Audio', name: 'audio', type: 'boolean', default: true, description: 'Whether to generate audio (video only, where supported)' },
                     { displayName: 'Duration (Seconds)', name: 'duration', type: 'number', default: 8 },
-                    { displayName: 'Model ID', name: 'model', type: 'string', default: '', description: 'From List Models. Leave empty for the cheapest model that can run the task' },
+                    { displayName: 'Model ID', name: 'model', type: 'string', default: '', description: 'From List Models. Leave empty for the cheapest model that can run the task.' },
                     { displayName: 'Name', name: 'name', type: 'string', default: '' },
-                    { displayName: 'Variations', name: 'count', type: 'number', typeOptions: { minValue: 1, maxValue: 4 }, default: 1, description: 'How many outputs. Each one is charged' },
+                    { displayName: 'Variations', name: 'count', type: 'number', typeOptions: { minValue: 1, maxValue: 4 }, default: 1, description: 'How many outputs. Each one is charged.' },
                     { displayName: 'Watermark Text', name: 'watermark', type: 'string', default: '', description: 'Images only' },
                 ],
             },
@@ -108,7 +108,7 @@ export class AdPloria implements INodeType {
                 noDataExpression: true,
                 displayOptions: { show: show('post') },
                 options: [
-                    { name: 'Create', value: 'create', action: 'Publish, schedule or draft a post' },
+                    { name: 'Create', value: 'create', action: 'Publish schedule or draft a post' },
                     { name: 'Delete', value: 'delete', action: 'Cancel or remove a post' },
                     { name: 'List Channels', value: 'channels', action: 'List connected channels' },
                     { name: 'List Posts', value: 'list', action: 'List posts' },
@@ -118,9 +118,9 @@ export class AdPloria implements INodeType {
             { displayName: 'When', name: 'type', type: 'options', options: [{ name: 'Publish Now', value: 'now' }, { name: 'Schedule', value: 'schedule' }, { name: 'Save as Draft', value: 'draft' }], default: 'now', displayOptions: { show: show('post', ['create']) } },
             { displayName: 'Date', name: 'date', type: 'dateTime', default: '', required: true, displayOptions: { show: { resource: ['post'], operation: ['create'], type: ['schedule'] } } },
             { displayName: 'Text', name: 'text', type: 'string', typeOptions: { rows: 4 }, default: '', required: true, displayOptions: { show: show('post', ['create']) } },
-            { displayName: 'Platform', name: 'platform', type: 'string', default: '', required: true, placeholder: 'x', displayOptions: { show: show('post', ['create']) }, description: 'Channel type, such as x, instagram, facebook, linkedin, bluesky (from List Channels). TikTok is not available yet' },
-            { displayName: 'Channel IDs', name: 'integrationIds', type: 'string', default: '', displayOptions: { show: show('post', ['create']) }, description: 'Optional. Specific connected channel ids from List Channels, comma separated. Empty posts to every connected channel of that platform' },
-            { displayName: 'Media URLs', name: 'mediaUrls', type: 'string', default: '', displayOptions: { show: show('post', ['create']) }, description: 'Optional. https links to images or videos, comma or line separated (for example from a Generate node)' },
+            { displayName: 'Platform', name: 'platform', type: 'string', default: '', required: true, placeholder: 'x', displayOptions: { show: show('post', ['create']) }, description: 'Channel type, such as x, instagram, facebook, linkedin, bluesky (from List Channels). TikTok is not available yet.' },
+            { displayName: 'Channel IDs', name: 'integrationIds', type: 'string', default: '', displayOptions: { show: show('post', ['create']) }, description: 'Optional. Specific connected channel IDs from List Channels, comma-separated. Empty posts to every connected channel of that platform' },
+            { displayName: 'Media URLs', name: 'mediaUrls', type: 'string', default: '', displayOptions: { show: show('post', ['create']) }, description: 'Optional. https links to images or videos, comma or line separated (for example from a Generate node).' },
             { displayName: 'Post Group ID', name: 'group', type: 'string', default: '', required: true, displayOptions: { show: show('post', ['delete']) }, description: 'The group value from List Posts' },
             { displayName: 'From', name: 'from', type: 'dateTime', default: '', displayOptions: { show: show('post', ['list']) } },
             { displayName: 'To', name: 'to', type: 'dateTime', default: '', displayOptions: { show: show('post', ['list']) } },
@@ -146,6 +146,7 @@ export class AdPloria implements INodeType {
             { displayName: 'Project ID', name: 'projectId', type: 'string', default: '', required: true, displayOptions: { show: show('template', ['export', 'get']) } },
             { displayName: 'Format', name: 'format', type: 'options', options: [{ name: 'Video', value: 'video' }, { name: 'Slides', value: 'slides' }, { name: 'GIF', value: 'gif' }], default: 'video', displayOptions: { show: show('template', ['export']) } },
         ],
+		usableAsTool: true,
     };
 
     async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
@@ -222,7 +223,7 @@ export class AdPloria implements INodeType {
                     out.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
                     continue;
                 }
-                throw error;
+                throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
             }
         }
         return [out];

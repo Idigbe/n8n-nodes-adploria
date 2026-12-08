@@ -1,8 +1,9 @@
-import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
+import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
 
 export class AdPloriaApi implements ICredentialType {
     name = 'adPloriaApi';
     displayName = 'AdPloria API';
+    icon: Icon = { light: 'file:adploria.svg', dark: 'file:adploria.dark.svg' };
     documentationUrl = 'https://adploria.com/docs/api';
     properties: INodeProperties[] = [
         {
