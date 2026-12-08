@@ -1,0 +1,48 @@
+{
+  "name": "n8n-nodes-adploria",
+  "version": "0.1.1",
+  "description": "n8n nodes for AdPloria: generate on-brand ad images and videos, build template videos and schedule social posts.",
+  "keywords": [
+    "n8n-community-node-package",
+    "adploria",
+    "ai",
+    "image generation",
+    "video generation",
+    "social media"
+  ],
+  "license": "MIT",
+  "homepage": "https://adploria.com/docs",
+  "bugs": { "email": "hello@adploria.com" },
+  "repository": { "type": "git", "url": "git+https://github.com/Idigbe/n8n-nodes-adploria.git" },
+  "author": {
+    "name": "AdPloria",
+    "email": "hello@adploria.com"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.mjs",
+    "test": "npm run build && node --test test/",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/AdPloriaApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/AdPloria/AdPloria.node.js",
+      "dist/nodes/AdPloriaTrigger/AdPloriaTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
