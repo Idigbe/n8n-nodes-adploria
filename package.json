@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-adploria",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "n8n nodes for AdPloria: generate on-brand ad images and videos, build template videos and schedule social posts.",
   "keywords": [
     "n8n-community-node-package",

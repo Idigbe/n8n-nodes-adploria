@@ -4,7 +4,7 @@ export class AdPloriaApi implements ICredentialType {
     name = 'adPloriaApi';
     displayName = 'AdPloria API';
     icon: Icon = { light: 'file:adploria.svg', dark: 'file:adploria.dark.svg' };
-    documentationUrl = 'https://adploria.com/docs/api';
+    documentationUrl = 'https://adploria.com/docs';
     properties: INodeProperties[] = [
         {
             displayName: 'API Key',
@@ -13,7 +13,7 @@ export class AdPloriaApi implements ICredentialType {
             typeOptions: { password: true },
             default: '',
             required: true,
-            description: 'Create one in AdPloria under Settings → API keys. It starts with adp_live_',
+            description: 'Create one in AdPloria under Developers. It starts with adp_live_.',
         },
         {
             displayName: 'API URL',
